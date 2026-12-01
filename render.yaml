@@ -5,7 +5,7 @@ services:
     name: logitrack
     runtime: docker
     plan: free
-    region: singapore
+    region: ohio # same region as the Neon database (AWS us-east-2) for fast queries
     dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /api/public/company

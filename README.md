@@ -116,8 +116,8 @@ can use a tunnel such as `cloudflared tunnel --url http://localhost:4200` and op
 
 The repo contains a `Dockerfile` (builds Angular + Spring Boot into one container) and a `render.yaml` blueprint.
 
-1. **Neon** (<https://neon.com>, sign in with GitHub) → New project → name `logitrack`, region *AWS Asia Pacific (Singapore)*,
-   database name `logitrack` → copy the **connection string** (`postgresql://...neon.tech/logitrack?sslmode=require`).
+1. **Neon** (<https://neon.com>, sign in with GitHub) → New project, region *AWS US East 2 (Ohio)* (keep it in the same
+   region as `region:` in `render.yaml`) → **Connect** → copy the **connection string** (`postgresql://...neon.tech/neondb?sslmode=require`).
 2. **Render** (<https://render.com>, sign in with GitHub) → **New → Blueprint** → select this repository →
    paste the Neon connection string into `DATABASE_URL` → **Apply**. `JWT_SECRET` is generated automatically.
 3. The first build takes ~5–10 minutes. The site is then live at `https://logitrack-xxxx.onrender.com`
