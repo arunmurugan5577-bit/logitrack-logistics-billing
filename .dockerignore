@@ -1,0 +1,9 @@
+.git
+**/node_modules
+frontend/dist
+frontend/.angular
+backend/target
+backend/src/main/resources/static
+backend/application-local.yml
+backend/setup-db.sql
+*.log

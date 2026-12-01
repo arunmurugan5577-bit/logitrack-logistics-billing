@@ -112,19 +112,32 @@ No phone? Use **Start simulation** on the booking page – it drives the vehicle
 application on a domain with an SSL certificate (see deployment below). For a quick phone test from your PC you
 can use a tunnel such as `cloudflared tunnel --url http://localhost:4200` and open the https link it prints.
 
-## 5. Production build & deployment
+## 5. Free hosting: Render (app) + Neon (database)
+
+The repo contains a `Dockerfile` (builds Angular + Spring Boot into one container) and a `render.yaml` blueprint.
+
+1. **Neon** (<https://neon.com>, sign in with GitHub) → New project → name `logitrack`, region *AWS Asia Pacific (Singapore)*,
+   database name `logitrack` → copy the **connection string** (`postgresql://...neon.tech/logitrack?sslmode=require`).
+2. **Render** (<https://render.com>, sign in with GitHub) → **New → Blueprint** → select this repository →
+   paste the Neon connection string into `DATABASE_URL` → **Apply**. `JWT_SECRET` is generated automatically.
+3. The first build takes ~5–10 minutes. The site is then live at `https://logitrack-xxxx.onrender.com`
+   (HTTPS included, so the driver GPS page works on phones).
+4. Log in as `admin / admin123` and **change the password immediately**. Set `SEED_DEMO_DATA=false` in Render
+   once you start using real data.
+
+Free-plan notes: the Render service sleeps after 15 minutes without visitors and takes about a minute to wake up;
+Neon's free database sleeps after 5 minutes idle and wakes in about a second. Every push to `main` redeploys automatically.
+
+## 6. Production build & deployment (own server)
 
 Build the frontend and bundle it into the backend so one server serves everything:
 
 ```powershell
-cd frontend
-npm run build
-Remove-Item -Recurse -Force ..\backend\src\main\resources\static -ErrorAction SilentlyContinue
-Copy-Item -Recurse dist\frontend\browser ..\backend\src\main\resources\static
-cd ..\backend
-.\mvnw.cmd -DskipTests package
-java -jar target\logitrack-backend-1.0.0.jar
+.\build-prod.ps1
+java -jar backend\target\logitrack-backend-1.0.0.jar
 ```
+
+Or with Docker: `docker build -t logitrack .` then `docker run -p 8080:8080 -e DATABASE_URL=postgresql://... logitrack`.
 
 The app is then available at `http://<server>:8080/` (website, staff app, driver page and API).
 Put it behind Nginx / Caddy / IIS with HTTPS (Let's Encrypt), and make sure WebSocket upgrade is allowed for `/ws`.
@@ -138,7 +151,7 @@ Production checklist:
 - [ ] HTTPS enabled (required for driver GPS)
 - [ ] Regular PostgreSQL backups (`pg_dump`)
 
-## 6. Tests
+## 7. Tests
 
 ```powershell
 cd backend
@@ -148,7 +161,7 @@ cd backend
 `ApiFlowTest` runs the full flow on H2: login → quotation → PDF → booking → driver GPS → public tracking →
 invoice from booking → payment → dashboard → Excel report. `BillCalculatorTest` checks GST/rounding and amount in words.
 
-## 7. Main API endpoints
+## 8. Main API endpoints
 
 | Area | Endpoint |
 |---|---|
@@ -163,7 +176,7 @@ invoice from booking → payment → dashboard → Excel report. `BillCalculator
 | Reports | `GET /api/dashboard`, `GET /api/reports/{type}` and `/api/reports/{type}/excel?from=&to=` where type = sales, quotations, vehicles, outstanding |
 | WebSocket | `/ws` (STOMP) – `/topic/track/{trackingNumber}` (public), `/topic/fleet` (staff JWT required) |
 
-## 8. Not included in version 1
+## 9. Not included in version 1
 
 SMS / WhatsApp API auto-notifications, native Android driver app, hardware GPS device integration,
 online payment gateway, Tally export, place-name search (geocoding). These can be added later.
