@@ -1,0 +1,10 @@
+# Copy to application-local.yml (same folder) and fill in. That file is git-ignored and
+# loaded automatically by src/main/resources/application.yml.
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/logitrack
+    username: logitrack
+    password: CHANGE_ME
+app:
+  jwt:
+    secret: CHANGE_ME_TO_A_LONG_RANDOM_STRING_AT_LEAST_32_CHARS

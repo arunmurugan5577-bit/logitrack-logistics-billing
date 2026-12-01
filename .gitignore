@@ -1,0 +1,22 @@
+# ---- Secrets / machine-specific (never commit) ----
+backend/application-local.yml
+backend/setup-db.sql
+.env
+*.env
+
+# ---- Backend build ----
+backend/target/
+backend/src/main/resources/static/
+
+# ---- Frontend build / deps ----
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+
+# ---- IDE / OS ----
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+*.log
