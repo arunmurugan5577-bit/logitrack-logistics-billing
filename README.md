@@ -16,7 +16,7 @@ Web application for a logistics / transport company:
 | Frontend | Angular 20, Bootstrap 5, Leaflet + OpenStreetMap, @stomp/stompjs |
 
 ```
-logistics-app/
+logitrack-logistics-billing/
 ├── backend/    Spring Boot API (port 8080)
 └── frontend/   Angular app (port 4200 in development)
 ```
@@ -35,14 +35,14 @@ logistics-app/
 Terminal 1 – backend with the in-memory demo database (data is lost when it stops):
 
 ```powershell
-cd logistics-app\backend
+cd backend
 .\run-dev.cmd h2
 ```
 
 Terminal 2 – frontend:
 
 ```powershell
-cd logistics-app\frontend
+cd frontend
 npm install
 npm start
 ```
@@ -60,7 +60,7 @@ The sample tracking number is printed in the backend log (`Sample tracking numbe
 Create a database user and database once (recommended – the app does not need the `postgres` superuser):
 
 ```powershell
-cd logistics-app\backend
+cd backend
 Copy-Item setup-db.example.sql setup-db.sql                       # then edit the password in it
 Copy-Item application-local.example.yml application-local.yml     # same password + a long random JWT secret
 & 'C:\Program Files\PostgreSQL\15\bin\psql.exe' -h localhost -U postgres -d postgres -f setup-db.sql
@@ -76,7 +76,7 @@ Alternatively, set the connection with environment variables:
 $env:DB_URL = "jdbc:postgresql://localhost:5432/logitrack"
 $env:DB_USERNAME = "postgres"
 $env:DB_PASSWORD = "your-password"
-cd logistics-app\backend
+cd backend
 .\run-dev.cmd
 ```
 
@@ -117,7 +117,7 @@ can use a tunnel such as `cloudflared tunnel --url http://localhost:4200` and op
 Build the frontend and bundle it into the backend so one server serves everything:
 
 ```powershell
-cd logistics-app\frontend
+cd frontend
 npm run build
 Remove-Item -Recurse -Force ..\backend\src\main\resources\static -ErrorAction SilentlyContinue
 Copy-Item -Recurse dist\frontend\browser ..\backend\src\main\resources\static
@@ -141,7 +141,7 @@ Production checklist:
 ## 6. Tests
 
 ```powershell
-cd logistics-app\backend
+cd backend
 .\mvnw.cmd test
 ```
 
@@ -156,11 +156,11 @@ invoice from booking → payment → dashboard → Excel report. `BillCalculator
 | Masters | `/api/clients`, `/api/vehicles`, `/api/drivers`, `/api/places`, `/api/charges`, `/api/users` (admin) |
 | Settings | `GET/PUT /api/settings`, `GET /api/public/company` |
 | Quotations | `/api/quotations`, `PATCH /{id}/status`, `POST /{id}/convert-to-shipment`, `GET /{id}/pdf` |
-| Shipments | `/api/shipments`, `POST /{id}/status`, `GET /{id}/events`, `GET /{id}/route`, `GET /{id}/driver-link`, `GET /live`, `POST /{id}/simulation/start|stop` |
+| Shipments | `/api/shipments`, `POST /{id}/status`, `GET /{id}/events`, `GET /{id}/route`, `GET /{id}/driver-link`, `GET /live`, `POST /{id}/simulation/start`, `POST /{id}/simulation/stop` |
 | Invoices | `/api/invoices`, `GET /template`, `GET /api/shipments/{id}/invoice-template`, `POST /{id}/payments`, `POST /{id}/cancel`, `GET /{id}/pdf` |
 | Driver (no login) | `GET /api/driver/{token}`, `POST /start`, `/stop`, `/location`, `/status` |
 | Public tracking | `GET /api/public/track/{trackingNumber}` |
-| Reports | `GET /api/dashboard`, `GET /api/reports/{sales|quotations|vehicles|outstanding}[/excel]?from=&to=` |
+| Reports | `GET /api/dashboard`, `GET /api/reports/{type}` and `/api/reports/{type}/excel?from=&to=` where type = sales, quotations, vehicles, outstanding |
 | WebSocket | `/ws` (STOMP) – `/topic/track/{trackingNumber}` (public), `/topic/fleet` (staff JWT required) |
 
 ## 8. Not included in version 1
